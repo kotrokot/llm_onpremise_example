@@ -42,3 +42,16 @@ sudo kubectl patch secret llm-secrets -n llm --type=merge \
 sudo kubectl create configmap litellm-config \
   -n llm \
   --from-file=config.yaml=litellm/config.yaml
+
+# create litellm
+sudo kubectl apply -f k8s/litellm.yaml
+
+# add secrets
+sudo kubectl patch secret llm-secrets -n llm --type=merge \
+  -p '{"stringData":{"openwebui-api-key":"***","webui-secret-key":"***"}}'
+
+# create open-webui storage
+sudo kubectl apply -f k8s/open-webui-pvc.yaml
+
+# create open-webui
+sudo kubectl apply -f k8s/open-webui.yaml
