@@ -55,3 +55,10 @@ sudo kubectl apply -f k8s/open-webui-pvc.yaml
 
 # create open-webui
 sudo kubectl apply -f k8s/open-webui.yaml
+
+#copy data through temporary pod
+sudo kubectl apply -f k8s/open-webui-migration.yaml
+sudo docker compose exec -T open-webui tar -C /app/backend/data -cf - . | \
+sudo kubectl exec -i -n llm open-webui-migration -- tar -C /data -xf -
+sudo kubectl delete pod open-webui-migration -n llm
+sudo kubectl scale deployment open-webui -n llm --replicas=1

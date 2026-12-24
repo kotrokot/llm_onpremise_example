@@ -29,18 +29,21 @@ spec:
                 secretKeyRef:
                   name: llm-secrets
                   key: master-key
+
             - name: LITELLM_SALT_KEY
               valueFrom:
                 secretKeyRef:
                   name: llm-secrets
                   key: salt-key
-            - name: DATABASE_URL
-              value: postgresql://litellm:$(POSTGRES_PASSWORD)@postgres:5432/litellm
+
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: llm-secrets
                   key: postgres-password
+
+            - name: DATABASE_URL
+              value: postgresql://litellm:$(POSTGRES_PASSWORD)@postgres:5432/litellm
           volumeMounts:
             - name: config
               mountPath: /app/config.yaml
