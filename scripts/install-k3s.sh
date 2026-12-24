@@ -7,3 +7,8 @@ sudo kubectl get nodes
 sudo kubectl get pods -A
 
 sudo kubectl create namespace llm
+
+# create secretes
+sudo kubectl create secret generic llm-secrets \
+  --namespace llm \
+  --from-literal=postgres-password='***'
