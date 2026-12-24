@@ -12,3 +12,33 @@ sudo kubectl create namespace llm
 sudo kubectl create secret generic llm-secrets \
   --namespace llm \
   --from-literal=postgres-password='***'
+
+# create postgres storage
+sudo kubectl apply -f k8s/postgres-pvc.yaml
+
+# create postgres
+sudo kubectl apply -f k8s/postgres.yaml
+
+# restore database
+cat ~/migration-backup/litellm.sql | sudo kubectl exec -i deployment/postgres -n llm -- \
+  psql -U litellm -d litellm
+
+# create ollama storage
+sudo kubectl apply -f k8s/ollama-pvc.yaml
+
+# create ollama
+sudo kubectl apply -f k8s/ollama.yaml
+
+# copy ollama data
+sudo docker compose exec -T ollama tar -C /root/.ollama -cf - . | \
+sudo kubectl exec -i -n llm deployment/ollama -- \
+tar -C /root/.ollama -xf -
+
+# add secrets
+sudo kubectl patch secret llm-secrets -n llm --type=merge \
+  -p '{"stringData":{"master-key":"***","salt-key":"***"}}'
+
+# create configmap for LiteLLM
+sudo kubectl create configmap litellm-config \
+  -n llm \
+  --from-file=config.yaml=litellm/config.yaml
