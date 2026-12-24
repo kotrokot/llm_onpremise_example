@@ -9,3 +9,7 @@ sudo kubectl apply -f k8s/monitoring/prometheus.yaml
 sudo kubectl create secret generic grafana-secret -n monitoring --from-literal=admin-password='***'
 
 sudo kubectl apply -f k8s/monitoring/grafana.yaml
+
+sudo kubectl create secret tls grafana-tls -n monitoring \
+  --cert=/etc/letsencrypt/live/grafana.saippuakivikauppias.com/fullchain.pem \
+  --key=/etc/letsencrypt/live/grafana.saippuakivikauppias.com/privkey.pem
