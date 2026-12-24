@@ -1,0 +1,33 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: llm-ingress
+  namespace: llm
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - webui.saippuakivikauppias.com
+        - api.saippuakivikauppias.com
+      secretName: llm-tls
+  rules:
+    - host: webui.saippuakivikauppias.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: open-webui
+                port:
+                  number: 8080
+    - host: api.saippuakivikauppias.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: litellm
+                port:
+                  number: 4000

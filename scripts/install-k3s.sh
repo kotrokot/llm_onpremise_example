@@ -62,3 +62,12 @@ sudo docker compose exec -T open-webui tar -C /app/backend/data -cf - . | \
 sudo kubectl exec -i -n llm open-webui-migration -- tar -C /data -xf -
 sudo kubectl delete pod open-webui-migration -n llm
 sudo kubectl scale deployment open-webui -n llm --replicas=1
+
+# create ssl secrets
+sudo kubectl create secret tls llm-tls \
+  -n llm \
+  --cert=/etc/letsencrypt/live/api.saippuakivikauppias.com/fullchain.pem \
+  --key=/etc/letsencrypt/live/api.saippuakivikauppias.com/privkey.pem
+
+# create ingress
+sudo kubectl apply -f k8s/ingress.yaml
