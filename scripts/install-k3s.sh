@@ -71,3 +71,11 @@ sudo kubectl create secret tls llm-tls \
 
 # create ingress
 sudo kubectl apply -f k8s/ingress.yaml
+
+# stop docker 
+sudo docker compose down
+# delete volumes
+sudo docker volume rm \
+  llm_onpremise_example_ollama_data \
+  llm_onpremise_example_open_webui_data \
+  llm_onpremise_example_postgres_data
