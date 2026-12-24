@@ -41,3 +41,52 @@ curl -s https://api.saippuakivikauppias.com/v1/chat/completions \
 
 ![alt text](img/image1.png)
 
+Міграція системи на K3s
+=======================
+
+```mermaid
+flowchart TB
+    Internet((Internet))
+
+    subgraph K3S["K3s Cluster"]
+        subgraph NS_LLM["Namespace: llm"]
+            WEBUI["Open WebUI"]
+            LITELLM["LiteLLM"]
+            OLLAMA["Ollama"]
+            POSTGRES[("PostgreSQL")]
+
+            WEBUI --> LITELLM
+            LITELLM --> OLLAMA
+            LITELLM --> POSTGRES
+        end
+
+        subgraph NS_MON["Namespace: monitoring"]
+            GRAFANA["Grafana"]
+            PROM["Prometheus"]
+            NODE["Node Exporter"]
+            KSM["kube-state-metrics"]
+
+            GRAFANA --> PROM
+            PROM --> NODE
+            PROM --> KSM
+        end
+
+        TRAEFIK["Traefik Ingress Controller"]
+        TRAEFIK --> WEBUI
+        TRAEFIK --> LITELLM
+        TRAEFIK --> GRAFANA
+    end
+
+    Internet -->|HTTPS| TRAEFIK
+```
+В процесі міграції Nginx був замінений на дефолтний для K3s ingress Traefik.
+
+База PostgreS відновлена через резервну копію. Моделі Ollama перенесені копіюванням.
+
+Для моніторингу стану кластера добавлені Prometheus та Grafana. Додатково потрібне підключення метрик з компонентів системи.
+
+https://grafana.saippuakivikauppias.com/
+
+![alt text](img/image3.png)
+
+![alt text](img/image4.png)
